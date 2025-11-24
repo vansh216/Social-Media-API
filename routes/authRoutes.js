@@ -28,6 +28,16 @@ router.post('/login',async(req,res)=>{
     try{
         const {username,password}=req.body;
 
+
+        
+        if(!username || !password){
+            res.status(400).json({
+                message: "All fields are required"
+
+            })
+            return;
+        }
+
         const user=await User.findOne({username});
 
         if(!user){
@@ -37,22 +47,23 @@ router.post('/login',async(req,res)=>{
         const isMatch = await bcrypt.compare(password,user.password);
 
         if(!isMatch){
-            return res.status(400).send("Wrong password");
+            return res.status(401).send("Incorrect password");
         }
 
-        const payload={
-            user:{
-                id:user.id
-            }
-        };
+        
+            const token = jwt.sign({
+                userId: user._id
+            }, process.env.JWT_SECRET, {expiresIn: '1h'})
 
-        jwt.sign(payload,process.env.JWT_SECRET,{expiresIn:'1h'},(err,token)=>{
-            if(err) throw err;
-            res.json({token});
-        });
+
+        return res.status(200).json({
+            message: "User registered successfully",
+            Token: token
+        })
+      
 
     } catch(err){
-        res.status(500).send("Server Error");
+        res.status(401).send("Invalid username or password");
     }
 });
 
