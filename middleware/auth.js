@@ -1,19 +1,38 @@
 const jwt=require('jsonwebtoken');
+const JWT_SECRET="putanysupersecretkeyhere";
 
 module.exports=function(req,res,next){
-    const token=req.header('x-auth-token');
+     const header = req.headers["authorization"];
 
+       if (!header.startsWith("Bearer ")) {
+    return res.status(401).json({ msg: "Unauthorized: No Bearer token" });
+  }
+
+
+     const token = header.split(" ")[1];
+     
     if(!token){
-        return res.status(401).json({
-            msg:"No token,authorization denied"
-        });
+        res.status(401).json({
+            msg: "Unauthorized"
+        })
     }
 
-    try{
-        const decoded=jwt.verify(token,process.env.JWT_SECRET);
-        req.user=decoded.user;
+    try {
+         const decoded = jwt.verify(token,JWT_SECRET);
+
+    if(decoded){
+        req.userId = decoded.userId;
         next();
-    }catch(err){
-        res.status(401).json({msg:'Token is not valid'});
+    }else{
+          res.json({
+            msg: "Unauthorized"
+        })
+    }
+    } catch (error) {
+         res.status(401).json({msg:'Token is not valid'});
     }
+
+   
+
+
 }

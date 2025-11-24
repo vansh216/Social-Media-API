@@ -13,23 +13,35 @@ router.get('/users', async (req, res) => {
   }
 });
 
+
+
+
 router.put('/users/:id', authMiddleware, async (req, res) => {
   try {
     const user = await User.findById(req.params.id);
-
+    
     if (!user) {
       return res.status(404).send('User not found');
     }
-    user.bio = req.body.bio;
-    await user.save();
+    const userId = req.userId;
 
-    res.json(user); 
+    if(userId == user._id){
+    return  res.json(user); 
+
+    }else{
+      return res.json({
+        error: "You are not authorized to access this profile...."
+      })
+    }
+
 
   } catch (err) {
     console.error(err.message);
     res.status(500).send('Server Error');
   }
 });
+
+
 
 
 module.exports = router;
